@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>GlowChat — Free Firebase Messenger</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+
+  <!-- Firebase compat SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
+</head>
+<body>
+  <main class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo">✨</div>
+        <div>
+          <h1>GlowChat</h1>
+          <p class="muted">Simple, stylish, free</p>
+        </div>
+      </div>
+
+      <div class="user-area">
+        <label for="name">Display name</label>
+        <input id="name" placeholder="Your name (optional)" maxlength="24">
+        <button id="clearBtn" class="ghost">Clear chat</button>
+      </div>
+
+      <footer class="credits">Hosted on GitHub Pages • Firebase RTDB</footer>
+    </aside>
+
+    <section class="chat-area">
+      <header class="chat-header">
+        <div class="title">Public Room</div>
+        <div id="status" class="status">Connecting...</div>
+      </header>
+
+      <div id="messages" class="messages" aria-live="polite"></div>
+
+      <form id="composer" class="composer" onsubmit="return false;">
+        <input id="msg" autocomplete="off" placeholder="Type a message — press Enter to send" maxlength="800">
+        <button id="sendBtn">Send</button>
+      </form>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

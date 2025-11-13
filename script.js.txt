@@ -1,0 +1,80 @@
+// Firebase config
+const firebaseConfig = {
+  apiKey: "AIzaSyDYJaF0OHAiSxP4FeLg8JoYGps9aoTjdPA",
+  authDomain: "qweqwe-39c03.firebaseapp.com",
+  databaseURL: "https://qweqwe-39c03-default-rtdb.firebaseio.com",
+  projectId: "qweqwe-39c03",
+  storageBucket: "qweqwe-39c03.firebasestorage.app",
+  messagingSenderId: "635597642658",
+  appId: "1:635597642658:web:2956edd401745bfd91b0fb",
+  measurementId: "G-NXT1S63J37"
+};
+
+// Initialize Firebase (compat)
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database().ref('public/messages');
+
+// Elements
+const messagesEl = document.getElementById('messages');
+const msgInput = document.getElementById('msg');
+const sendBtn = document.getElementById('sendBtn');
+const nameInput = document.getElementById('name');
+const statusEl = document.getElementById('status');
+const clearBtn = document.getElementById('clearBtn');
+
+// Connection monitor
+firebase.database().ref('.info/connected').on('value', snap => {
+  const connected = !!snap.val();
+  statusEl.textContent = connected ? 'Online' : 'Offline';
+});
+
+// Send message
+function sendMessage() {
+  const text = msgInput.value.trim();
+  if (!text) return;
+  const name = (nameInput.value || 'Guest').trim().slice(0,24);
+  db.push({ name, text, ts: Date.now() });
+  msgInput.value = '';
+}
+
+sendBtn.onclick = sendMessage;
+msgInput.addEventListener('keydown', e => { if (e.key === 'Enter') sendMessage(); });
+
+// Listen for messages
+db.limitToLast(200).on('child_added', snap => {
+  const m = snap.val();
+  appendMessage(m);
+  messagesEl.scrollTop = messagesEl.scrollHeight;
+});
+
+// Append message
+function appendMessage(m) {
+  const me = (m.name || '').toLowerCase() === (nameInput.value || '').toLowerCase();
+  const el = document.createElement('div');
+  el.className = 'message' + (me ? ' me' : '');
+  const dt = new Date(m.ts || Date.now());
+  const time = dt.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+  el.innerHTML = `
+    <div class="meta"><strong>${escapeHtml(m.name||'Guest')}</strong> · <span class="muted">${time}</span></div>
+    <div class="text">${escapeHtml(m.text)}</div>
+  `;
+  messagesEl.appendChild(el);
+}
+
+// Clear chat
+clearBtn.onclick = async function(){
+  if (!confirm('Delete ALL messages for everyone?')) return;
+  await db.remove();
+  db.push({ name:'System', text:'Chat cleared', ts:Date.now() });
+  messagesEl.innerHTML = '';
+};
+
+// Escape HTML
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g,'&amp;')
+    .replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;')
+    .replace(/\"/g,'&quot;')
+    .replace(/'/g,'&#39;');
+}
